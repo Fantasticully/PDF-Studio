@@ -16,11 +16,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def build_standalone_content(html: str, css: str, js: str) -> str:
-    standalone = html.replace(
-        '<link rel="stylesheet" href="styles.css" />',
-        f"<style>\n{css}\n  </style>",
+    standalone = re.sub(
+        r'<link rel="stylesheet" href="styles\.css(?:\?[^"]*)?" />',
+        lambda _: f"<style>\n{css}\n  </style>",
+        html,
     )
-    standalone = standalone.replace('  <script src="app.js" defer></script>\n', "")
+    standalone = re.sub(
+        r'  <script src="app\.js(?:\?[^"]*)?" defer></script>\n',
+        "",
+        standalone,
+    )
     standalone = standalone.replace("</body>", f"  <script>\n{js}\n  </script>\n</body>")
     return standalone
 

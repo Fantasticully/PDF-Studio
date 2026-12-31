@@ -707,9 +707,25 @@ input[type="range"] {
 
 .sidebar-tabs {
   display: flex;
+  align-items: center;
   border-bottom: 1px solid var(--border-color);
   padding: 6px;
   gap: 6px;
+}
+
+.sidebar-close-btn {
+  display: none;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  top: var(--toolbar-height);
+  background: rgba(0, 0, 0, 0.48);
+  z-index: 41;
 }
 
 .sidebar-tab {
@@ -1604,7 +1620,10 @@ input[type="range"] {
   }
   .toolbar-left,
   .toolbar-right {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
+  }
+  .sidebar-close-btn {
+    display: inline-flex;
   }
   .tool-btn span {
     display: none;
@@ -1614,15 +1633,18 @@ input[type="range"] {
     min-width: 36px;
     height: 36px;
     justify-content: center;
+    flex-shrink: 0;
   }
   .editor-toolbar {
+    height: var(--editor-bar-height);
     flex-wrap: nowrap;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding: 6px 10px;
+    padding: 0 10px;
     gap: 6px;
+    align-items: center;
   }
   .editor-toolbar::-webkit-scrollbar {
     display: none;
@@ -1656,9 +1678,9 @@ input[type="range"] {
 
 @media (max-width: 680px) {
   :root {
-    --toolbar-height: 50px;
+    --toolbar-height: 52px;
     --editor-bar-height: 48px;
-    --sidebar-width: 210px;
+    --sidebar-width: 220px;
   }
   .toolbar {
     padding: 0 8px;
@@ -1674,22 +1696,27 @@ input[type="range"] {
   }
   .toolbar-group {
     flex: 0 0 auto;
-    gap: 4px;
+    gap: 5px;
+    min-width: max-content;
+  }
+  .control-pill {
+    flex-shrink: 0;
   }
   .toolbar-sep {
     display: none;
   }
-  .brand-badge {
+  .brand {
     display: none;
   }
   .icon-btn {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     flex-shrink: 0;
   }
   .btn {
-    padding: 6px 10px;
+    padding: 0 10px;
     height: 34px;
+    flex-shrink: 0;
   }
   .btn span {
     display: none;
@@ -1702,17 +1729,23 @@ input[type="range"] {
   #fullscreenBtn {
     display: none;
   }
+  .page-indicator {
+    padding: 0 3px;
+    font-size: 12px;
+  }
   .page-indicator input {
-    width: 36px;
-    font-size: 16px;
+    width: 34px;
+    height: 26px;
+    font-size: 15px;
   }
   .zoom-select {
-    font-size: 13px;
-    max-width: 78px;
+    font-size: 12px;
+    max-width: 74px;
+    padding: 0 2px;
   }
   .pages-container {
-    padding: 14px 8px calc(56px + env(safe-area-inset-bottom, 0px));
-    gap: 14px;
+    padding: 12px 6px calc(56px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
   }
   .drop-card {
     padding: 28px 20px;
@@ -2294,12 +2327,16 @@ input[type="range"] {
       <div class="sidebar-tabs">
         <button id="tabThumbnails" class="sidebar-tab active" data-tab="thumbnails">Pages</button>
         <button id="tabInfo" class="sidebar-tab" data-tab="info">Info</button>
+        <button id="closeSidebarBtn" class="icon-btn sidebar-close-btn" title="Close Sidebar" aria-label="Close Sidebar">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
       </div>
       <div id="thumbnailsPanel" class="sidebar-panel"></div>
       <div id="infoPanel" class="sidebar-panel hidden">
         <dl id="docMetadata" class="metadata-list"></dl>
       </div>
     </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
 
     <!-- Viewer Viewport -->
     <main id="viewerContainer" class="viewer-container" tabindex="0">
@@ -2941,6 +2978,8 @@ input[type="range"] {
     progressBarWrap: document.getElementById('progressBarWrap'),
     progressBar: document.getElementById('progressBar'),
     sidebar: document.getElementById('sidebar'),
+    sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+    closeSidebarBtn: document.getElementById('closeSidebarBtn'),
     tabThumbnails: document.getElementById('tabThumbnails'),
     tabInfo: document.getElementById('tabInfo'),
     thumbnailsPanel: document.getElementById('thumbnailsPanel'),
@@ -3110,6 +3149,13 @@ input[type="range"] {
     el.progressBar.style.width = `${Math.max(5, Math.min(100, percent))}%`;
   }
 
+  function setSidebarOpen(open) {
+    el.sidebar.classList.toggle('collapsed', !open);
+    el.toggleSidebarBtn.classList.toggle('active', open);
+    const showBackdrop = open && window.innerWidth <= 1024;
+    el.sidebarBackdrop.classList.toggle('hidden', !showBackdrop);
+  }
+
   function restoreTheme() {
     let saved = 'dark';
     try {
@@ -3256,13 +3302,7 @@ input[type="range"] {
 
       // Enable Edit PDF bar automatically; show sidebar by default on desktop, keep collapsed on mobile/tablet
       setEditMode(true);
-      if (window.innerWidth > 900) {
-        el.sidebar.classList.remove('collapsed');
-        el.toggleSidebarBtn.classList.add('active');
-      } else {
-        el.sidebar.classList.add('collapsed');
-        el.toggleSidebarBtn.classList.remove('active');
-      }
+      setSidebarOpen(window.innerWidth > 900);
 
       await computeInitialScale();
       syncZoomDropdown();
@@ -3563,8 +3603,7 @@ input[type="range"] {
       item.addEventListener('click', () => {
         goToPage(i);
         if (window.innerWidth <= 1024) {
-          el.sidebar.classList.add('collapsed');
-          el.toggleSidebarBtn.classList.remove('active');
+          setSidebarOpen(false);
         }
       });
       item.addEventListener('keydown', (e) => {
@@ -6439,11 +6478,12 @@ input[type="range"] {
       setProgress(null);
     });
 
-    // Sidebar toggle & tabs
+    // Sidebar toggle, close button, backdrop & tabs
     el.toggleSidebarBtn.addEventListener('click', () => {
-      el.sidebar.classList.toggle('collapsed');
-      el.toggleSidebarBtn.classList.toggle('active', !el.sidebar.classList.contains('collapsed'));
+      setSidebarOpen(el.sidebar.classList.contains('collapsed'));
     });
+    el.closeSidebarBtn.addEventListener('click', () => setSidebarOpen(false));
+    el.sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
 
     [el.tabThumbnails, el.tabInfo].forEach((tab) => {
       tab.addEventListener('click', () => {

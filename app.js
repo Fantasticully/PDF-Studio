@@ -153,6 +153,8 @@
     progressBarWrap: document.getElementById('progressBarWrap'),
     progressBar: document.getElementById('progressBar'),
     sidebar: document.getElementById('sidebar'),
+    sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+    closeSidebarBtn: document.getElementById('closeSidebarBtn'),
     tabThumbnails: document.getElementById('tabThumbnails'),
     tabInfo: document.getElementById('tabInfo'),
     thumbnailsPanel: document.getElementById('thumbnailsPanel'),
@@ -322,6 +324,13 @@
     el.progressBar.style.width = `${Math.max(5, Math.min(100, percent))}%`;
   }
 
+  function setSidebarOpen(open) {
+    el.sidebar.classList.toggle('collapsed', !open);
+    el.toggleSidebarBtn.classList.toggle('active', open);
+    const showBackdrop = open && window.innerWidth <= 1024;
+    el.sidebarBackdrop.classList.toggle('hidden', !showBackdrop);
+  }
+
   function restoreTheme() {
     let saved = 'dark';
     try {
@@ -468,13 +477,7 @@
 
       // Enable Edit PDF bar automatically; show sidebar by default on desktop, keep collapsed on mobile/tablet
       setEditMode(true);
-      if (window.innerWidth > 900) {
-        el.sidebar.classList.remove('collapsed');
-        el.toggleSidebarBtn.classList.add('active');
-      } else {
-        el.sidebar.classList.add('collapsed');
-        el.toggleSidebarBtn.classList.remove('active');
-      }
+      setSidebarOpen(window.innerWidth > 900);
 
       await computeInitialScale();
       syncZoomDropdown();
@@ -775,8 +778,7 @@
       item.addEventListener('click', () => {
         goToPage(i);
         if (window.innerWidth <= 1024) {
-          el.sidebar.classList.add('collapsed');
-          el.toggleSidebarBtn.classList.remove('active');
+          setSidebarOpen(false);
         }
       });
       item.addEventListener('keydown', (e) => {
@@ -3651,11 +3653,12 @@
       setProgress(null);
     });
 
-    // Sidebar toggle & tabs
+    // Sidebar toggle, close button, backdrop & tabs
     el.toggleSidebarBtn.addEventListener('click', () => {
-      el.sidebar.classList.toggle('collapsed');
-      el.toggleSidebarBtn.classList.toggle('active', !el.sidebar.classList.contains('collapsed'));
+      setSidebarOpen(el.sidebar.classList.contains('collapsed'));
     });
+    el.closeSidebarBtn.addEventListener('click', () => setSidebarOpen(false));
+    el.sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
 
     [el.tabThumbnails, el.tabInfo].forEach((tab) => {
       tab.addEventListener('click', () => {

@@ -10,14 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
   <!-- PDF.js, pdf-lib, jsPDF (encryption), JSZip (zip), Tesseract.js (OCR) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <!-- Primary Top Toolbar -->
@@ -510,12 +510,16 @@
       <div class="sidebar-tabs">
         <button id="tabThumbnails" class="sidebar-tab active" data-tab="thumbnails">Pages</button>
         <button id="tabInfo" class="sidebar-tab" data-tab="info">Info</button>
+        <button id="closeSidebarBtn" class="icon-btn sidebar-close-btn" title="Close Sidebar" aria-label="Close Sidebar">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
       </div>
       <div id="thumbnailsPanel" class="sidebar-panel"></div>
       <div id="infoPanel" class="sidebar-panel hidden">
         <dl id="docMetadata" class="metadata-list"></dl>
       </div>
     </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
 
     <!-- Viewer Viewport -->
     <main id="viewerContainer" class="viewer-container" tabindex="0">

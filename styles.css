@@ -694,9 +694,25 @@ input[type="range"] {
 
 .sidebar-tabs {
   display: flex;
+  align-items: center;
   border-bottom: 1px solid var(--border-color);
   padding: 6px;
   gap: 6px;
+}
+
+.sidebar-close-btn {
+  display: none;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  top: var(--toolbar-height);
+  background: rgba(0, 0, 0, 0.48);
+  z-index: 41;
 }
 
 .sidebar-tab {
@@ -1591,7 +1607,10 @@ input[type="range"] {
   }
   .toolbar-left,
   .toolbar-right {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
+  }
+  .sidebar-close-btn {
+    display: inline-flex;
   }
   .tool-btn span {
     display: none;
@@ -1601,15 +1620,18 @@ input[type="range"] {
     min-width: 36px;
     height: 36px;
     justify-content: center;
+    flex-shrink: 0;
   }
   .editor-toolbar {
+    height: var(--editor-bar-height);
     flex-wrap: nowrap;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding: 6px 10px;
+    padding: 0 10px;
     gap: 6px;
+    align-items: center;
   }
   .editor-toolbar::-webkit-scrollbar {
     display: none;
@@ -1643,9 +1665,9 @@ input[type="range"] {
 
 @media (max-width: 680px) {
   :root {
-    --toolbar-height: 50px;
+    --toolbar-height: 52px;
     --editor-bar-height: 48px;
-    --sidebar-width: 210px;
+    --sidebar-width: 220px;
   }
   .toolbar {
     padding: 0 8px;
@@ -1661,22 +1683,27 @@ input[type="range"] {
   }
   .toolbar-group {
     flex: 0 0 auto;
-    gap: 4px;
+    gap: 5px;
+    min-width: max-content;
+  }
+  .control-pill {
+    flex-shrink: 0;
   }
   .toolbar-sep {
     display: none;
   }
-  .brand-badge {
+  .brand {
     display: none;
   }
   .icon-btn {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     flex-shrink: 0;
   }
   .btn {
-    padding: 6px 10px;
+    padding: 0 10px;
     height: 34px;
+    flex-shrink: 0;
   }
   .btn span {
     display: none;
@@ -1689,17 +1716,23 @@ input[type="range"] {
   #fullscreenBtn {
     display: none;
   }
+  .page-indicator {
+    padding: 0 3px;
+    font-size: 12px;
+  }
   .page-indicator input {
-    width: 36px;
-    font-size: 16px;
+    width: 34px;
+    height: 26px;
+    font-size: 15px;
   }
   .zoom-select {
-    font-size: 13px;
-    max-width: 78px;
+    font-size: 12px;
+    max-width: 74px;
+    padding: 0 2px;
   }
   .pages-container {
-    padding: 14px 8px calc(56px + env(safe-area-inset-bottom, 0px));
-    gap: 14px;
+    padding: 12px 6px calc(56px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
   }
   .drop-card {
     padding: 28px 20px;
