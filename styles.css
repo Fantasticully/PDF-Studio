@@ -228,31 +228,24 @@ body {
   color: var(--danger);
 }
 
-/* Shapes Dropdown */
-.dropdown-wrap {
-  position: relative;
-}
-
-.dropdown-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  min-width: 175px;
+/* Floating Top-Level Dropdown Menus (Never clipped by scrollable toolbars) */
+.floating-dropdown {
+  position: fixed;
+  z-index: 95;
+  min-width: 215px;
+  max-width: calc(100vw - 16px);
+  max-height: 70dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   padding: 5px;
   box-shadow: var(--card-shadow);
-  z-index: 50;
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.dropdown-menu-right {
-  left: auto;
-  right: 0;
-  min-width: 235px;
+  user-select: none;
 }
 
 .dropdown-header {
@@ -272,8 +265,101 @@ body {
   margin: 4px 6px;
 }
 
+.dropdown-item {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transition), color var(--transition);
+}
+
+.dropdown-item:hover,
+.dropdown-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.dropdown-item.danger {
+  color: var(--danger);
+}
+
+.dropdown-item.danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.pinned-tools-bar:empty {
+  display: none;
+}
+
+.cat-btn {
+  gap: 4px;
+}
+
+.cat-caret {
+  opacity: 0.65;
+}
+
+/* Customize Toolbar Modal Checklist */
+.customize-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.customize-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 0 0 6px;
+}
+
+.customize-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+
+.customize-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.customize-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.customize-chip input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  cursor: pointer;
+}
+
 .additional-section {
   margin-left: auto;
+  gap: 5px;
 }
 
 .btn-additional {
@@ -282,38 +368,17 @@ body {
   color: var(--text-primary);
 }
 
-.btn-additional:hover:not(:disabled) {
-  background: var(--bg-surface-hover);
+.btn-additional:hover:not(:disabled),
+.btn-additional.menu-open {
+  background: var(--accent-soft);
   border-color: var(--accent);
+  color: var(--accent);
 }
 
 .btn-icon-only {
   width: 34px;
   padding: 0;
   justify-content: center;
-}
-
-.dropdown-item {
-  appearance: none;
-  border: none;
-  background: transparent;
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 13px;
-  padding: 7px 10px;
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  cursor: pointer;
-  text-align: left;
-  transition: background var(--transition);
-}
-
-.dropdown-item:hover,
-.dropdown-item.active {
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 
 /* Contextual Style Controls */
@@ -1615,6 +1680,10 @@ input[type="range"] {
   .tool-btn span {
     display: none;
   }
+  .cat-btn .cat-label {
+    display: inline;
+    font-size: 12px;
+  }
   .tool-btn {
     padding: 0 8px;
     min-width: 36px;
@@ -1642,16 +1711,6 @@ input[type="range"] {
   }
   .style-controls {
     margin-left: 0;
-  }
-  /* Float dropdown menus cleanly above scrollable editor toolbar */
-  .editor-toolbar .dropdown-menu {
-    position: fixed;
-    top: calc(var(--toolbar-height) + var(--editor-bar-height) + 6px);
-    left: auto;
-    right: 12px;
-    max-width: calc(100vw - 24px);
-    max-height: 68dvh;
-    overflow-y: auto;
   }
   .sidebar {
     position: fixed;

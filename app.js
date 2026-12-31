@@ -10,13 +10,59 @@
   const IS_MAC = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
   const MOD_KEY_LABEL = IS_MAC ? '⌘' : 'Ctrl+';
 
-  const SHAPE_TOOLS = ['rect', 'square', 'circle', 'triangle', 'line'];
-  const SHAPE_LABELS = {
-    rect: 'Rectangle',
-    square: 'Square',
-    circle: 'Circle',
-    triangle: 'Triangle',
-    line: 'Line',
+  const DEFAULT_PINNED_TOOLS = ['text', 'highlight', 'sign'];
+
+  const TOOL_CATALOG = [
+    // Markup
+    { id: 'text', label: 'Text', group: 'Markup', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>' },
+    { id: 'comment', label: 'Comment', group: 'Markup', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
+    { id: 'highlight', label: 'Highlight', group: 'Markup', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>' },
+    { id: 'redact', label: 'Redact', group: 'Markup', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="12" rx="2"/></svg>' },
+    // Draw & Erase
+    { id: 'draw', label: 'Draw', group: 'Draw & Erase', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>' },
+    { id: 'erase', label: 'Erase', group: 'Draw & Erase', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L13 20"/><path d="M6 11l7 7"/></svg>' },
+    // Insert & Shapes
+    { id: 'sign', label: 'Sign', group: 'Insert & Shapes', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-6 5-10 7-10 1.5 0 1 6 3 6s3-4 4-4c1.5 0 1 3 4 2"/><line x1="3" y1="21" x2="21" y2="21"/></svg>' },
+    { id: 'image', label: 'Image', group: 'Insert & Shapes', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>' },
+    { id: 'arrow', label: 'Arrow', group: 'Insert & Shapes', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/></svg>' },
+    { id: 'tick', label: 'Tick', group: 'Insert & Shapes', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' },
+    { id: 'cross', label: 'Cross', group: 'Insert & Shapes', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' },
+    { id: 'rect', label: 'Rectangle', group: 'Insert & Shapes', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1.5"/></svg>' },
+    { id: 'square', label: 'Square', group: 'Insert & Shapes', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="1.5"/></svg>' },
+    { id: 'circle', label: 'Circle', group: 'Insert & Shapes', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>' },
+    { id: 'triangle', label: 'Triangle', group: 'Insert & Shapes', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 3 22 20 2 20"/></svg>' },
+    { id: 'line', label: 'Line', group: 'Insert & Shapes', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="20" x2="20" y2="4"/></svg>' },
+    // Pages
+    { id: 'delete-page', label: 'Delete Page', group: 'Pages', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>' },
+    { id: 'cut-page', label: 'Cut Page', group: 'Pages', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/></svg>' },
+    { id: 'merge-pdfs', label: 'Merge PDFs', group: 'Pages', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>' },
+    // Additional Functions
+    { id: 'add-password', label: 'Password', group: 'Additional Functions', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' },
+    { id: 'watermark', label: 'Watermark', group: 'Additional Functions', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>' },
+    { id: 'snap-page', label: 'Snap Page', group: 'Additional Functions', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>' },
+    { id: 'capture-area', label: 'Capture Area', group: 'Additional Functions', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>' },
+    { id: 'zip-pdf', label: 'Zip PDF', group: 'Additional Functions', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>' },
+    { id: 'ocr', label: 'OCR', group: 'Additional Functions', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>' },
+    { id: 'translate', label: 'Translate', group: 'Additional Functions', icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>' },
+  ];
+
+  const TOOL_CATEGORY_MAP = {
+    text: 'catMarkupBtn',
+    comment: 'catMarkupBtn',
+    highlight: 'catMarkupBtn',
+    redact: 'catMarkupBtn',
+    draw: 'catDrawBtn',
+    erase: 'catDrawBtn',
+    sign: 'catInsertBtn',
+    image: 'catInsertBtn',
+    arrow: 'catInsertBtn',
+    tick: 'catInsertBtn',
+    cross: 'catInsertBtn',
+    rect: 'catInsertBtn',
+    square: 'catInsertBtn',
+    circle: 'catInsertBtn',
+    triangle: 'catInsertBtn',
+    line: 'catInsertBtn',
   };
 
   // Application State
@@ -80,6 +126,8 @@
     draggedThumbIdx: -1,
     copiedAnnotation: null,
     contextInfo: null, // { origPageNum, nx, ny, selectedText, selectionRects }
+    pinnedTools: [...DEFAULT_PINNED_TOOLS],
+    openMenuId: null,
   };
 
   // DOM Elements
@@ -115,10 +163,11 @@
     editorToolbar: document.getElementById('editorToolbar'),
     undoBtn: document.getElementById('undoBtn'),
     redoBtn: document.getElementById('redoBtn'),
-    deletePageBtn: document.getElementById('deletePageBtn'),
-    shapesMenuBtn: document.getElementById('shapesMenuBtn'),
-    shapesBtnLabel: document.getElementById('shapesBtnLabel'),
-    shapesDropdown: document.getElementById('shapesDropdown'),
+    pinnedToolsBar: document.getElementById('pinnedToolsBar'),
+    catMarkupBtn: document.getElementById('catMarkupBtn'),
+    catDrawBtn: document.getElementById('catDrawBtn'),
+    catInsertBtn: document.getElementById('catInsertBtn'),
+    catPagesBtn: document.getElementById('catPagesBtn'),
     colorPropGroup: document.getElementById('colorPropGroup'),
     colorPicker: document.getElementById('colorPicker'),
     fillPropGroup: document.getElementById('fillPropGroup'),
@@ -138,8 +187,19 @@
     selectionActions: document.getElementById('selectionActions'),
     duplicateSelBtn: document.getElementById('duplicateSelBtn'),
     deleteSelBtn: document.getElementById('deleteSelBtn'),
+    customizeToolbarBtn: document.getElementById('customizeToolbarBtn'),
     additionalMenuBtn: document.getElementById('additionalMenuBtn'),
+
+    // Floating dropdown menus & Customize Modal
+    menuMarkup: document.getElementById('menuMarkup'),
+    menuDraw: document.getElementById('menuDraw'),
+    menuInsert: document.getElementById('menuInsert'),
+    menuPages: document.getElementById('menuPages'),
     additionalDropdown: document.getElementById('additionalDropdown'),
+    customizeToolbarModal: document.getElementById('customizeToolbarModal'),
+    customizeChecklist: document.getElementById('customizeChecklist'),
+    resetToolbarBtn: document.getElementById('resetToolbarBtn'),
+    clearToolbarBtn: document.getElementById('clearToolbarBtn'),
 
     // Search
     searchBar: document.getElementById('searchBar'),
@@ -286,6 +346,8 @@
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
 
     restoreTheme();
+    loadPinnedTools();
+    renderPinnedTools();
     loadSavedSignatures();
     initSignaturePad();
     el.ctxCopyKey.textContent = `${MOD_KEY_LABEL}C`;
@@ -907,9 +969,6 @@
   function updateNavButtons() {
     el.prevPageBtn.disabled = !state.pdfDoc || state.currentPage <= 1;
     el.nextPageBtn.disabled = !state.pdfDoc || state.currentPage >= state.totalPages;
-    if (el.deletePageBtn) {
-      el.deletePageBtn.disabled = !state.pdfDoc || state.totalPages <= 1;
-    }
   }
 
   async function deletePage(displayPageNum) {
@@ -1294,22 +1353,201 @@
       state.style.opacity = 1;
     }
 
-    if (SHAPE_TOOLS.includes(tool)) {
-      state.lastShapeTool = tool;
-      el.shapesBtnLabel.textContent = SHAPE_LABELS[tool];
-    }
-
-    // Update toolbar button active states
+    // Update toolbar button active states (Select, Pinned Tools, Category triggers, Dropdown items)
     el.editorToolbar.querySelectorAll('.tool-btn[data-tool]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tool === tool);
     });
-    el.shapesMenuBtn.classList.toggle('active', SHAPE_TOOLS.includes(tool));
-    el.shapesDropdown.querySelectorAll('.dropdown-item').forEach((item) => {
-      item.classList.toggle('active', item.dataset.shape === tool);
+
+    const activeCatId = TOOL_CATEGORY_MAP[tool] || null;
+    [el.catMarkupBtn, el.catDrawBtn, el.catInsertBtn, el.catPagesBtn].forEach((btn) => {
+      btn.classList.toggle('active', btn.id === activeCatId);
+    });
+
+    document.querySelectorAll('.floating-dropdown .dropdown-item[data-action-id]').forEach((item) => {
+      item.classList.toggle('active', item.dataset.actionId === tool);
     });
 
     updateToolCursorClass();
     syncStyleUI();
+  }
+
+  /* ========================================================================
+     Floating Category Menus & Customizable Pinned Toolbar
+     ======================================================================== */
+  function closeAllFloatingMenus() {
+    document.querySelectorAll('.floating-dropdown').forEach((m) => m.classList.add('hidden'));
+    document.querySelectorAll('[data-menu]').forEach((b) => b.classList.remove('menu-open'));
+    state.openMenuId = null;
+  }
+
+  function toggleFloatingMenu(triggerBtn, menuId) {
+    const menuEl = document.getElementById(menuId);
+    if (!menuEl) return;
+
+    const wasOpen = state.openMenuId === menuId && !menuEl.classList.contains('hidden');
+    closeAllFloatingMenus();
+    if (wasOpen) return;
+
+    menuEl.classList.remove('hidden');
+    triggerBtn.classList.add('menu-open');
+    state.openMenuId = menuId;
+
+    // Position cleanly below the trigger button within viewport bounds
+    const btnRect = triggerBtn.getBoundingClientRect();
+    const menuW = menuEl.offsetWidth || 220;
+    const menuH = menuEl.offsetHeight || 240;
+
+    let left = btnRect.left;
+    if (left + menuW > window.innerWidth - 10) {
+      left = Math.max(8, window.innerWidth - menuW - 10);
+    }
+    let top = btnRect.bottom + 6;
+    if (top + menuH > window.innerHeight - 10) {
+      top = Math.max(8, window.innerHeight - menuH - 10);
+    }
+
+    menuEl.style.left = `${Math.round(left)}px`;
+    menuEl.style.top = `${Math.round(top)}px`;
+  }
+
+  function triggerActionById(id) {
+    closeAllFloatingMenus();
+    if (!state.pdfDoc) return;
+
+    if (id === 'sign') {
+      el.signModal.classList.remove('hidden');
+      return;
+    }
+    if (id === 'image') {
+      el.imageInsertInput.click();
+      return;
+    }
+    if (TOOL_CATEGORY_MAP[id]) {
+      setActiveTool(id);
+      return;
+    }
+
+    if (id === 'delete-page') {
+      deletePage(state.currentPage);
+    } else if (id === 'add-password') {
+      el.newPdfPassword.value = '';
+      el.confirmPdfPassword.value = '';
+      el.addPasswordModal.classList.remove('hidden');
+      el.newPdfPassword.focus();
+    } else if (id === 'watermark') {
+      if (state.watermark) {
+        el.wmTextInput.value = state.watermark.text;
+        el.wmColorInput.value = state.watermark.color;
+        el.wmSizeInput.value = String(state.watermark.fontSize);
+        el.wmOpacityInput.value = String(Math.round(state.watermark.opacity * 100));
+        el.wmAngleInput.value = String(state.watermark.angle);
+        el.wmLayoutSelect.value = state.watermark.layout;
+      }
+      el.watermarkModal.classList.remove('hidden');
+    } else if (id === 'snap-page') {
+      snapCurrentPage();
+    } else if (id === 'capture-area') {
+      setActiveTool('capture');
+      showToast('Drag over any area on the page to capture it as an image.');
+    } else if (id === 'cut-page') {
+      el.cutPageModal.classList.remove('hidden');
+    } else if (id === 'merge-pdfs') {
+      renderMergeFileList();
+      el.mergeModal.classList.remove('hidden');
+    } else if (id === 'zip-pdf') {
+      zipCurrentPdf();
+    } else if (id === 'ocr') {
+      el.ocrModal.classList.remove('hidden');
+    } else if (id === 'translate') {
+      el.translateModal.classList.remove('hidden');
+    }
+  }
+
+  function loadPinnedTools() {
+    try {
+      const raw = localStorage.getItem('pdf-studio-pinned-tools');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          const validIds = new Set(TOOL_CATALOG.map((t) => t.id));
+          state.pinnedTools = parsed.filter((id) => validIds.has(id));
+          return;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    state.pinnedTools = [...DEFAULT_PINNED_TOOLS];
+  }
+
+  function savePinnedTools() {
+    try {
+      localStorage.setItem('pdf-studio-pinned-tools', JSON.stringify(state.pinnedTools));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function renderPinnedTools() {
+    el.pinnedToolsBar.innerHTML = '';
+    const fragment = document.createDocumentFragment();
+    for (const id of state.pinnedTools) {
+      const item = TOOL_CATALOG.find((t) => t.id === id);
+      if (!item) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `tool-btn${state.activeTool === id ? ' active' : ''}`;
+      if (TOOL_CATEGORY_MAP[id]) btn.dataset.tool = id;
+      btn.title = item.label;
+      btn.innerHTML = `${item.icon}<span>${item.label}</span>`;
+      btn.addEventListener('click', () => triggerActionById(id));
+      fragment.appendChild(btn);
+    }
+    el.pinnedToolsBar.appendChild(fragment);
+  }
+
+  function openCustomizeToolbarModal() {
+    closeAllFloatingMenus();
+    el.customizeChecklist.innerHTML = '';
+    const groups = [...new Set(TOOL_CATALOG.map((t) => t.group))];
+
+    for (const groupName of groups) {
+      const section = document.createElement('div');
+      const title = document.createElement('div');
+      title.className = 'customize-group-title';
+      title.textContent = groupName;
+
+      const grid = document.createElement('div');
+      grid.className = 'customize-grid';
+
+      for (const item of TOOL_CATALOG.filter((t) => t.group === groupName)) {
+        const label = document.createElement('label');
+        label.className = 'customize-chip';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = state.pinnedTools.includes(item.id);
+        cb.addEventListener('change', () => {
+          if (cb.checked) {
+            if (!state.pinnedTools.includes(item.id)) state.pinnedTools.push(item.id);
+          } else {
+            state.pinnedTools = state.pinnedTools.filter((x) => x !== item.id);
+          }
+          savePinnedTools();
+          renderPinnedTools();
+        });
+
+        const text = document.createElement('span');
+        text.textContent = item.label;
+        label.append(cb, text);
+        grid.appendChild(label);
+      }
+
+      section.append(title, grid);
+      el.customizeChecklist.appendChild(section);
+    }
+
+    el.customizeToolbarModal.classList.remove('hidden');
   }
 
   function updateToolCursorClass() {
@@ -3686,26 +3924,46 @@
     el.viewModeBtn.addEventListener('click', toggleViewMode);
     el.editModeBtn.addEventListener('click', () => setEditMode(!state.editMode));
 
-    // Editor Toolbar: Undo / Redo / Delete Page
+    // Editor Toolbar: Undo / Redo
     el.undoBtn.addEventListener('click', undo);
     el.redoBtn.addEventListener('click', redo);
-    el.deletePageBtn.addEventListener('click', () => deletePage(state.currentPage));
 
-    // Editor Toolbar: Tool Buttons
-    el.editorToolbar.querySelectorAll('.tool-btn[data-tool]').forEach((btn) => {
+    // Editor Toolbar: Select Tool
+    el.editorToolbar.querySelectorAll('.tool-btn[data-tool="select"]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const tool = btn.dataset.tool;
-        el.shapesDropdown.classList.add('hidden');
-        if (tool === 'sign') {
-          el.signModal.classList.remove('hidden');
-          return;
-        }
-        if (tool === 'image') {
-          el.imageInsertInput.click();
-          return;
-        }
-        setActiveTool(tool);
+        closeAllFloatingMenus();
+        setActiveTool('select');
       });
+    });
+
+    // Category & Additional Functions Floating Dropdown Triggers
+    document.querySelectorAll('[data-menu]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleFloatingMenu(btn, btn.getAttribute('data-menu'));
+      });
+    });
+
+    // Floating Dropdown Item Clicks
+    document.querySelectorAll('.floating-dropdown .dropdown-item[data-action-id]').forEach((item) => {
+      item.addEventListener('click', () => {
+        triggerActionById(item.getAttribute('data-action-id'));
+      });
+    });
+
+    // Customize Toolbar Modal
+    el.customizeToolbarBtn.addEventListener('click', openCustomizeToolbarModal);
+    el.resetToolbarBtn.addEventListener('click', () => {
+      state.pinnedTools = [...DEFAULT_PINNED_TOOLS];
+      savePinnedTools();
+      renderPinnedTools();
+      openCustomizeToolbarModal();
+    });
+    el.clearToolbarBtn.addEventListener('click', () => {
+      state.pinnedTools = [];
+      savePinnedTools();
+      renderPinnedTools();
+      openCustomizeToolbarModal();
     });
 
     // Insert Image file picker
@@ -3718,30 +3976,16 @@
       e.target.value = '';
     });
 
-    // Shapes Dropdown
-    el.shapesMenuBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      el.shapesDropdown.classList.toggle('hidden');
-    });
-
-    el.shapesDropdown.querySelectorAll('.dropdown-item').forEach((item) => {
-      item.addEventListener('click', () => {
-        el.shapesDropdown.classList.add('hidden');
-        setActiveTool(item.dataset.shape);
-      });
-    });
-
     document.addEventListener('click', (e) => {
-      if (!el.shapesDropdown.contains(e.target) && !el.shapesMenuBtn.contains(e.target)) {
-        el.shapesDropdown.classList.add('hidden');
-      }
-      if (!el.additionalDropdown.contains(e.target) && !el.additionalMenuBtn.contains(e.target)) {
-        el.additionalDropdown.classList.add('hidden');
+      if (!e.target.closest('.floating-dropdown') && !e.target.closest('[data-menu]')) {
+        closeAllFloatingMenus();
       }
       if (!el.contextMenu.contains(e.target)) {
         hideContextMenu();
       }
     });
+
+    el.editorToolbar.addEventListener('scroll', closeAllFloatingMenus, { passive: true });
 
     // Right-click Context Menu on PDF pages
     el.pagesContainer.addEventListener('contextmenu', (e) => {
@@ -3855,52 +4099,6 @@
         e.preventDefault();
         pasteTextAsBox(plain, origPageNum, 0.12, 0.15);
       }
-    });
-
-    // Additional Functions Dropdown
-    el.additionalMenuBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      el.shapesDropdown.classList.add('hidden');
-      el.additionalDropdown.classList.toggle('hidden');
-    });
-
-    el.additionalDropdown.querySelectorAll('.dropdown-item').forEach((item) => {
-      item.addEventListener('click', () => {
-        el.additionalDropdown.classList.add('hidden');
-        const action = item.dataset.extra;
-        if (action === 'add-password') {
-          el.newPdfPassword.value = '';
-          el.confirmPdfPassword.value = '';
-          el.addPasswordModal.classList.remove('hidden');
-          el.newPdfPassword.focus();
-        } else if (action === 'watermark') {
-          if (state.watermark) {
-            el.wmTextInput.value = state.watermark.text;
-            el.wmColorInput.value = state.watermark.color;
-            el.wmSizeInput.value = String(state.watermark.fontSize);
-            el.wmOpacityInput.value = String(Math.round(state.watermark.opacity * 100));
-            el.wmAngleInput.value = String(state.watermark.angle);
-            el.wmLayoutSelect.value = state.watermark.layout;
-          }
-          el.watermarkModal.classList.remove('hidden');
-        } else if (action === 'snap-page') {
-          snapCurrentPage();
-        } else if (action === 'capture-area') {
-          setActiveTool('capture');
-          showToast('Drag over any area on the page to capture it as an image.');
-        } else if (action === 'cut-page') {
-          el.cutPageModal.classList.remove('hidden');
-        } else if (action === 'merge-pdfs') {
-          renderMergeFileList();
-          el.mergeModal.classList.remove('hidden');
-        } else if (action === 'zip-pdf') {
-          zipCurrentPdf();
-        } else if (action === 'ocr') {
-          el.ocrModal.classList.remove('hidden');
-        } else if (action === 'translate') {
-          el.translateModal.classList.remove('hidden');
-        }
-      });
     });
 
     // Comment Modal Events
@@ -4243,11 +4441,11 @@
           el.mergeModal,
           el.ocrModal,
           el.translateModal,
+          el.customizeToolbarModal,
         ].forEach((m) => m.classList.add('hidden'));
         el.searchBar.classList.add('hidden');
         el.searchInput.value = '';
-        el.shapesDropdown.classList.add('hidden');
-        el.additionalDropdown.classList.add('hidden');
+        closeAllFloatingMenus();
         hideContextMenu();
         clearSearch();
         clearSelection();

@@ -10,14 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
   <!-- PDF.js, pdf-lib, jsPDF (encryption), JSZip (zip), Tesseract.js (OCR) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
-  <script src="app.js?v=2" defer></script>
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
   <!-- Primary Top Toolbar -->
@@ -188,7 +188,7 @@
     </div>
   </header>
 
-  <!-- Secondary Edit / Annotation Toolbar -->
+  <!-- Secondary Edit / Annotation Toolbar (Categorized + Customizable) -->
   <div id="editorToolbar" class="editor-toolbar hidden" role="toolbar" aria-label="PDF Editing Tools">
     <!-- History: Undo / Redo -->
     <div class="tool-section">
@@ -206,155 +206,64 @@
         </svg>
         <span>Redo</span>
       </button>
-      <button id="deletePageBtn" class="tool-btn tool-btn-danger" title="Delete Current Page">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6" />
-          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-          <path d="M10 11v6" />
-          <path d="M14 11v6" />
-          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-        </svg>
-        <span>Delete Page</span>
-      </button>
     </div>
 
     <span class="toolbar-sep" aria-hidden="true"></span>
 
-    <!-- Core Selection & Text Tools -->
+    <!-- Select Tool (Always accessible) -->
     <div class="tool-section">
-      <button class="tool-btn active" data-tool="select" title="Select, Move &amp; Resize (V)">
+      <button class="tool-btn active" data-tool="select" title="Select, Move, Resize &amp; Copy Text (V)">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z" />
           <path d="M13 13l6 6" />
         </svg>
         <span>Select</span>
       </button>
+    </div>
 
-      <button class="tool-btn" data-tool="text" title="Add Text Box (T)">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- User-Pinned Quick Access Tools -->
+    <div id="pinnedToolsBar" class="tool-section pinned-tools-bar"></div>
+
+    <span class="toolbar-sep" aria-hidden="true"></span>
+
+    <!-- Categorized Main Function Menus -->
+    <div class="tool-section category-section">
+      <button id="catMarkupBtn" class="tool-btn cat-btn" data-menu="menuMarkup" title="Text, Comment, Highlight &amp; Redact">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="4 7 4 4 20 4 20 7" />
           <line x1="9" y1="20" x2="15" y2="20" />
           <line x1="12" y1="4" x2="12" y2="20" />
         </svg>
-        <span>Text</span>
+        <span class="cat-label">Markup</span>
+        <svg class="cat-caret" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9" /></svg>
       </button>
 
-      <button class="tool-btn" data-tool="comment" title="Add Comment Note (C)">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
-        <span>Comment</span>
-      </button>
-
-      <button class="tool-btn" data-tool="highlight" title="Highlight Area (H)">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 11l-6 6v3h9l3-3" />
-          <path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" />
-        </svg>
-        <span>Highlight</span>
-      </button>
-
-      <button class="tool-btn" data-tool="redact" title="Black Out / Redact">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="1.5">
-          <rect x="3" y="6" width="18" height="12" rx="2" />
-        </svg>
-        <span>Redact</span>
-      </button>
-
-      <button class="tool-btn" data-tool="draw" title="Freehand Draw (D)">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button id="catDrawBtn" class="tool-btn cat-btn" data-menu="menuDraw" title="Draw &amp; Erase">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
         </svg>
-        <span>Draw</span>
+        <span class="cat-label">Draw</span>
+        <svg class="cat-caret" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9" /></svg>
       </button>
 
-      <button class="tool-btn" data-tool="erase" title="Erase Annotations (E)">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L13 20" />
-          <path d="M6 11l7 7" />
+      <button id="catInsertBtn" class="tool-btn cat-btn" data-menu="menuInsert" title="Sign, Image, Arrow, Symbols &amp; Shapes">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="8" height="8" rx="1" />
+          <circle cx="17" cy="7" r="4" />
+          <polygon points="7,14 2,22 12,22" />
         </svg>
-        <span>Erase</span>
+        <span class="cat-label">Insert</span>
+        <svg class="cat-caret" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9" /></svg>
       </button>
-    </div>
 
-    <span class="toolbar-sep" aria-hidden="true"></span>
-
-    <!-- Insert & Symbols Tools -->
-    <div class="tool-section">
-      <button id="signToolBtn" class="tool-btn" data-tool="sign" title="Add Signature">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 17c3-6 5-10 7-10 1.5 0 1 6 3 6s3-4 4-4c1.5 0 1 3 4 2" />
-          <line x1="3" y1="21" x2="21" y2="21" />
+      <button id="catPagesBtn" class="tool-btn cat-btn" data-menu="menuPages" title="Delete, Cut &amp; Merge Pages">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="8" y="2" width="12" height="16" rx="2" />
+          <path d="M4 6v14a2 2 0 0 0 2 2h10" />
         </svg>
-        <span>Sign</span>
+        <span class="cat-label">Pages</span>
+        <svg class="cat-caret" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9" /></svg>
       </button>
-
-      <button id="imageToolBtn" class="tool-btn" data-tool="image" title="Insert Image">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2" />
-          <circle cx="8.5" cy="8.5" r="1.5" />
-          <polyline points="21 15 16 10 5 21" />
-        </svg>
-        <span>Image</span>
-      </button>
-
-      <button class="tool-btn" data-tool="arrow" title="Add Arrow">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="5" y1="19" x2="19" y2="5" />
-          <polyline points="10 5 19 5 19 14" />
-        </svg>
-        <span>Arrow</span>
-      </button>
-
-      <button class="tool-btn" data-tool="tick" title="Add Tick / Checkmark (✓)">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-        <span>Tick</span>
-      </button>
-
-      <button class="tool-btn" data-tool="cross" title="Add Cross Symbol (✕)">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
-        <span>Cross</span>
-      </button>
-
-      <!-- Shapes Popover Menu -->
-      <div class="dropdown-wrap">
-        <button id="shapesMenuBtn" class="tool-btn" title="Add Shapes (Rectangle, Square, Circle, Triangle, Line)">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="8" height="8" rx="1" />
-            <circle cx="17" cy="7" r="4" />
-            <polygon points="7,14 2,22 12,22" />
-          </svg>
-          <span id="shapesBtnLabel">Shapes</span>
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9" /></svg>
-        </button>
-        <div id="shapesDropdown" class="dropdown-menu hidden">
-          <button class="dropdown-item" data-shape="rect">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1.5" /></svg>
-            <span>Rectangle</span>
-          </button>
-          <button class="dropdown-item" data-shape="square">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="1.5" /></svg>
-            <span>Square</span>
-          </button>
-          <button class="dropdown-item" data-shape="circle">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /></svg>
-            <span>Circle / Ellipse</span>
-          </button>
-          <button class="dropdown-item" data-shape="triangle">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 3 22 20 2 20" /></svg>
-            <span>Triangle</span>
-          </button>
-          <button class="dropdown-item" data-shape="line">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="20" x2="20" y2="4" /></svg>
-            <span>Line</span>
-          </button>
-        </div>
-      </div>
     </div>
 
     <span class="toolbar-sep" aria-hidden="true"></span>
@@ -426,60 +335,29 @@
       </div>
     </div>
 
-    <!-- Additional Functions Dropdown (Icon-only, same row as main tools) -->
+    <!-- Customize Toolbar & Additional Functions (Right side) -->
     <div class="tool-section additional-section">
-      <div class="dropdown-wrap">
-        <button id="additionalMenuBtn" class="tool-btn btn-additional btn-icon-only" title="Additional Functions" aria-label="Additional Functions">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="14" width="7" height="7" rx="1" />
-            <rect x="3" y="14" width="7" height="7" rx="1" />
-          </svg>
-        </button>
-        <div id="additionalDropdown" class="dropdown-menu dropdown-menu-right hidden">
-          <div class="dropdown-header">Additional Functions</div>
-          <button class="dropdown-item" data-extra="add-password">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-            <span>Add Password to PDF</span>
-          </button>
-          <button class="dropdown-item" data-extra="watermark">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg>
-            <span>Add Watermark</span>
-          </button>
-          <div class="dropdown-divider"></div>
-          <button class="dropdown-item" data-extra="snap-page">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg>
-            <span>Snap Current Page (PNG)</span>
-          </button>
-          <button class="dropdown-item" data-extra="capture-area">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 0 0 2 2h14" /><path d="M18 22V8a2 2 0 0 0-2-2H2" /></svg>
-            <span>Capture Specific Area</span>
-          </button>
-          <div class="dropdown-divider"></div>
-          <button class="dropdown-item" data-extra="cut-page">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><line x1="20" y1="4" x2="8.12" y2="15.88" /><line x1="14.47" y1="14.48" x2="20" y2="20" /><line x1="8.12" y1="8.12" x2="12" y2="12" /></svg>
-            <span>Cut Page into Sections</span>
-          </button>
-          <button class="dropdown-item" data-extra="merge-pdfs">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13" /><path d="M8 12h13" /><path d="M8 18h13" /><path d="M3 6h.01" /><path d="M3 12h.01" /><path d="M3 18h.01" /></svg>
-            <span>Merge Multiple PDFs</span>
-          </button>
-          <button class="dropdown-item" data-extra="zip-pdf">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /></svg>
-            <span>Zip PDF</span>
-          </button>
-          <div class="dropdown-divider"></div>
-          <button class="dropdown-item" data-extra="ocr">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="13" y2="17" /></svg>
-            <span>OCR to Text (.txt / .md / .doc)</span>
-          </button>
-          <button class="dropdown-item" data-extra="translate">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6" /><path d="M4 14l6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="M22 22l-5-10-5 10" /><path d="M14 18h6" /></svg>
-            <span>Translate PDF</span>
-          </button>
-        </div>
-      </div>
+      <button id="customizeToolbarBtn" class="tool-btn btn-additional btn-icon-only" title="Customize Toolbar" aria-label="Customize Toolbar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="21" x2="4" y2="14" />
+          <line x1="4" y1="10" x2="4" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12" y2="3" />
+          <line x1="20" y1="21" x2="20" y2="16" />
+          <line x1="20" y1="12" x2="20" y2="3" />
+          <line x1="1" y1="14" x2="7" y2="14" />
+          <line x1="9" y1="8" x2="15" y2="8" />
+          <line x1="17" y1="16" x2="23" y2="16" />
+        </svg>
+      </button>
+      <button id="additionalMenuBtn" class="tool-btn btn-additional btn-icon-only" data-menu="additionalDropdown" title="Additional Functions" aria-label="Additional Functions">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+        </svg>
+      </button>
     </div>
   </div>
 
@@ -975,6 +853,82 @@
           <button type="button" id="copyTranslateBtn" class="btn btn-secondary" disabled>Copy</button>
           <button type="button" id="downloadTranslateTxtBtn" class="btn btn-secondary" disabled>Download .txt</button>
           <button type="button" id="downloadTranslateDocBtn" class="btn btn-primary" disabled>Download .doc</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Category & Additional Function Menus (Top-level in body so never clipped on mobile/desktop) -->
+  <div id="menuMarkup" class="floating-dropdown hidden" role="menu">
+    <div class="dropdown-header">Markup</div>
+    <button class="dropdown-item" data-action-id="text"><span>Text Box (T)</span></button>
+    <button class="dropdown-item" data-action-id="comment"><span>Add Comment (C)</span></button>
+    <button class="dropdown-item" data-action-id="highlight"><span>Highlight (H)</span></button>
+    <button class="dropdown-item" data-action-id="redact"><span>Black Out / Redact</span></button>
+  </div>
+
+  <div id="menuDraw" class="floating-dropdown hidden" role="menu">
+    <div class="dropdown-header">Draw &amp; Erase</div>
+    <button class="dropdown-item" data-action-id="draw"><span>Freehand Draw (D)</span></button>
+    <button class="dropdown-item" data-action-id="erase"><span>Erase Annotations (E)</span></button>
+  </div>
+
+  <div id="menuInsert" class="floating-dropdown hidden" role="menu">
+    <div class="dropdown-header">Insert &amp; Shapes</div>
+    <button class="dropdown-item" data-action-id="sign"><span>Signature</span></button>
+    <button class="dropdown-item" data-action-id="image"><span>Insert Image</span></button>
+    <div class="dropdown-divider"></div>
+    <button class="dropdown-item" data-action-id="arrow"><span>Arrow</span></button>
+    <button class="dropdown-item" data-action-id="tick"><span>Tick / Checkmark (✓)</span></button>
+    <button class="dropdown-item" data-action-id="cross"><span>Cross Symbol (✕)</span></button>
+    <div class="dropdown-divider"></div>
+    <button class="dropdown-item" data-action-id="rect"><span>Rectangle</span></button>
+    <button class="dropdown-item" data-action-id="square"><span>Square</span></button>
+    <button class="dropdown-item" data-action-id="circle"><span>Circle / Ellipse</span></button>
+    <button class="dropdown-item" data-action-id="triangle"><span>Triangle</span></button>
+    <button class="dropdown-item" data-action-id="line"><span>Line</span></button>
+  </div>
+
+  <div id="menuPages" class="floating-dropdown hidden" role="menu">
+    <div class="dropdown-header">Page Management</div>
+    <button class="dropdown-item danger" data-action-id="delete-page"><span>Delete Current Page</span></button>
+    <button class="dropdown-item" data-action-id="cut-page"><span>Cut Page into Sections</span></button>
+    <button class="dropdown-item" data-action-id="merge-pdfs"><span>Merge Multiple PDFs</span></button>
+  </div>
+
+  <div id="additionalDropdown" class="floating-dropdown hidden" role="menu">
+    <div class="dropdown-header">Additional Functions</div>
+    <button class="dropdown-item" data-action-id="add-password"><span>Add Password to PDF</span></button>
+    <button class="dropdown-item" data-action-id="watermark"><span>Add Watermark</span></button>
+    <div class="dropdown-divider"></div>
+    <button class="dropdown-item" data-action-id="snap-page"><span>Snap Current Page (PNG)</span></button>
+    <button class="dropdown-item" data-action-id="capture-area"><span>Capture Specific Area</span></button>
+    <div class="dropdown-divider"></div>
+    <button class="dropdown-item" data-action-id="cut-page"><span>Cut Page into Sections</span></button>
+    <button class="dropdown-item" data-action-id="merge-pdfs"><span>Merge Multiple PDFs</span></button>
+    <button class="dropdown-item" data-action-id="zip-pdf"><span>Zip PDF</span></button>
+    <div class="dropdown-divider"></div>
+    <button class="dropdown-item" data-action-id="ocr"><span>OCR to Text (.txt / .md / .doc)</span></button>
+    <button class="dropdown-item" data-action-id="translate"><span>Translate PDF</span></button>
+  </div>
+
+  <!-- Customize Toolbar Modal -->
+  <div id="customizeToolbarModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="customizeModalTitle">
+    <div class="modal-backdrop" data-close-modal="customizeToolbarModal"></div>
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <h2 id="customizeModalTitle">Customize Quick Toolbar</h2>
+        <button class="icon-btn" data-close-modal="customizeToolbarModal" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="field-hint">Select your most-used functions to pin them directly onto the main toolbar for one-tap access.</p>
+        <div id="customizeChecklist" class="customize-checklist"></div>
+        <div class="modal-actions">
+          <button type="button" id="resetToolbarBtn" class="btn btn-secondary">Reset Defaults</button>
+          <button type="button" id="clearToolbarBtn" class="btn btn-secondary">Clear All</button>
+          <button type="button" class="btn btn-primary" data-close-modal="customizeToolbarModal">Done</button>
         </div>
       </div>
     </div>
