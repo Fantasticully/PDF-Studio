@@ -2,7 +2,9 @@
 
 A fast, privacy-friendly, client-side **Online PDF Viewer & Editor** built with pure HTML, CSS, and JavaScript—no desktop app or backend server required.
 
-Also available as a single-file portable version in [`pdf-viewer-standalone.html`](pdf-viewer-standalone.html).
+**Live Demo (GitHub Pages):** https://fantasticully.github.io/PDF-Studio/
+
+Also available as a single-file portable version in [`pdf-studio-standalone.html`](pdf-studio-standalone.html).
 
 ---
 
@@ -44,7 +46,7 @@ python3 -m http.server 8000
 Open `http://localhost:8000` in your browser.
 
 ### Option 2: Standalone Single File
-Open `pdf-viewer-standalone.html` directly in any modern browser.
+Open `pdf-studio-standalone.html` directly in any modern browser.
 
 After editing `index.html`, `styles.css`, or `app.js`, keep the standalone file in sync with:
 ```bash
@@ -63,12 +65,12 @@ This repository includes a preconfigured workflow at [`.github/workflows/deploy-
    git add .
    git commit -m "Initial commit: Online PDF Viewer & Editor"
    git branch -M main
-   git remote add origin https://github.com/<your-username>/<your-repo>.git
+   git remote add origin https://github.com/fantasticully/PDF-Studio.git
    git push -u origin main
    ```
 2. On GitHub, go to **Settings → Pages**.
 3. Under **Build and deployment → Source**, select **GitHub Actions**.
-4. Every push to `main` (or manual run from the **Actions** tab) will automatically validate the project and publish it to `https://<your-username>.github.io/<your-repo>/`.
+4. Every push to `main` (or manual run from the **Actions** tab) will automatically validate the project and publish it to https://fantasticully.github.io/PDF-Studio/.
 
 ---
 
@@ -87,7 +89,7 @@ This repository includes a preconfigured workflow at [`.github/workflows/deploy-
 ├── index.html                    # Main application entry point
 ├── styles.css                    # Responsive dark/light theme & editor styles
 ├── app.js                        # PDF viewer, annotation & export engine
-├── pdf-viewer-standalone.html    # Self-contained single-file version
+├── pdf-studio-standalone.html    # Self-contained single-file version
 ├── .nojekyll                     # Disables Jekyll processing on GitHub Pages
 ├── .gitignore
 ├── LICENSE                       # MIT License

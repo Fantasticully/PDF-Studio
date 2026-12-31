@@ -323,13 +323,13 @@
   }
 
   function restoreTheme() {
-    const saved = localStorage.getItem('pdf-viewer-theme') || 'dark';
+    const saved = localStorage.getItem('pdf-studio-theme') || 'dark';
     applyTheme(saved);
   }
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('pdf-viewer-theme', theme);
+    localStorage.setItem('pdf-studio-theme', theme);
     el.themeIconSun.classList.toggle('hidden', theme === 'light');
     el.themeIconMoon.classList.toggle('hidden', theme === 'dark');
   }
