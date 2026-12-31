@@ -39,14 +39,23 @@ Accessible from the grid icon (`⊞`) on the right side of the editor toolbar:
 
 ## Quick Start
 
-### Option 1: Local Web Server (Recommended)
+### Option 1: Use Online (GitHub Pages)
+Visit the live web app directly—no download needed:
+https://fantasticully.github.io/PDF-Studio/
+
+### Option 2: Download Standalone Single File
+Download [`pdf-studio-standalone.html`](https://raw.githubusercontent.com/fantasticully/PDF-Studio/main/pdf-studio-standalone.html) (right-click → **Save Link As…**) and double-click it to open directly in any modern browser—no installation or local server required.
+
+> **Note for Standalone (`file://`) use:**
+> - All viewing, editing, signing, redacting, page reordering/deleting, watermarking, merging, cutting, zipping, and password encryption work the same way.
+> - An internet connection is still needed to load the CDN libraries (`PDF.js`, `pdf-lib`, `jsPDF`, `JSZip`, `Tesseract.js`) and for **Translate PDF**.
+> - Because browsers treat `file://` as a non-secure context, one-click clipboard buttons may be restricted—use `⌘C`/`⌘V` (Mac) or `Ctrl+C`/`Ctrl+V` (Windows/Linux) and **Download PNG** instead.
+
+### Option 3: Run Locally via Web Server
 ```bash
 python3 -m http.server 8000
 ```
 Open `http://localhost:8000` in your browser.
-
-### Option 2: Standalone Single File
-Open `pdf-studio-standalone.html` directly in any modern browser.
 
 After editing `index.html`, `styles.css`, or `app.js`, keep the standalone file in sync with:
 ```bash

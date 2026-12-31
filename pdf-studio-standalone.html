@@ -2962,13 +2962,22 @@ input[type="range"] {
   }
 
   function restoreTheme() {
-    const saved = localStorage.getItem('pdf-studio-theme') || 'dark';
+    let saved = 'dark';
+    try {
+      saved = localStorage.getItem('pdf-studio-theme') || 'dark';
+    } catch {
+      // Ignore storage restrictions (e.g. file:// or private browsing)
+    }
     applyTheme(saved);
   }
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('pdf-studio-theme', theme);
+    try {
+      localStorage.setItem('pdf-studio-theme', theme);
+    } catch {
+      // Ignore storage restrictions
+    }
     el.themeIconSun.classList.toggle('hidden', theme === 'light');
     el.themeIconMoon.classList.toggle('hidden', theme === 'dark');
   }
