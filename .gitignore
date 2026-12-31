@@ -1,0 +1,24 @@
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Build / Pages staging
+_site/
+dist/
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs & temporary files
+*.log
+*.tmp
+__pycache__/
+*.pyc
+
+# Local test PDFs (uncomment if you don't want sample PDFs committed)
+# *.pdf

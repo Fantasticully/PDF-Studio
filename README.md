@@ -1,0 +1,105 @@
+# PDF Studio — Online PDF Viewer & Editor
+
+A fast, privacy-friendly, client-side **Online PDF Viewer & Editor** built with pure HTML, CSS, and JavaScript—no desktop app or backend server required.
+
+Also available as a single-file portable version in [`pdf-viewer-standalone.html`](pdf-viewer-standalone.html).
+
+---
+
+## Features
+
+### Viewing & Navigation
+- **Instant Browser Preview**: Drag & drop a PDF anywhere, choose a local file, load from a URL, or pass `?url=https://...` in the query string.
+- **Comfortable Defaults**: Opens at **150%** zoom with the **Pages** thumbnail sidebar visible automatically.
+- **View Modes & Controls**: Continuous scroll (with lazy rendering), single-page view, zoom presets (50%–300%, Fit Width, Fit Page, `Ctrl/Cmd + Scroll`), 90° rotation, fullscreen, dark/light theme, print, and password-protected PDF support.
+- **Native Text Selection & Context Menu**: Drag-select PDF text with your cursor, right-click for **Copy**, **Paste**, **Highlight Selection**, and **Search in Document**, plus cross-platform `⌘C`/`⌘V` (macOS) and `Ctrl+C`/`Ctrl+V` (Windows/Linux).
+- **Live In-Document Search**: Dynamically highlights every match as you type and scrolls directly to the exact position of the active word.
+
+### Editing & Page Management
+- **Undo / Redo** (`Ctrl/Cmd+Z`, `Ctrl/Cmd+Y`): Tracks annotations, comments, watermarks, page rotations, page deletions, and page reordering.
+- **Markup Tools**: Select (move/resize/copy/delete), Text Box (custom fonts, size, bold/italic, color, fill), Comment Notes, Highlight, Black Out / Redact, Freehand Draw, Erase, Signature (draw, type, upload, and saved signatures), Image insert, Arrow, Tick (`✓`), Cross (`✕`), and Shapes (Rectangle, Square, Circle/Ellipse, Triangle, Line).
+- **Page Organization**: Drag & drop thumbnails in the **Pages** sidebar to reorder pages, or delete unwanted pages.
+- **Real PDF Export**: Clicking **Download** embeds all edits, watermarks, and page changes into a downloadable PDF via `pdf-lib`.
+
+### Additional Functions
+Accessible from the grid icon (`⊞`) on the right side of the editor toolbar:
+- **Add Password to PDF** (encrypted PDF export via `jsPDF`)
+- **Add / Remove Watermark** (center or tiled across all pages)
+- **Snap Current Page** (high-resolution PNG)
+- **Capture Specific Area** (interactive crop with Copy Image & Download PNG)
+- **Cut Page into Sections** (lossless vector split horizontally, vertically, or as a grid)
+- **Merge Multiple PDFs** (reorder files, preview in viewer, or download)
+- **Zip PDF** (compress current/edited PDF into `.zip` via `JSZip`)
+- **OCR to Text** (in-browser OCR via `Tesseract.js` exporting `.txt`, `.md`, `.doc`, or `.json`)
+- **Translate PDF** (extracts text and translates via the free MyMemory API with `.txt`/`.doc` download)
+
+---
+
+## Quick Start
+
+### Option 1: Local Web Server (Recommended)
+```bash
+python3 -m http.server 8000
+```
+Open `http://localhost:8000` in your browser.
+
+### Option 2: Standalone Single File
+Open `pdf-viewer-standalone.html` directly in any modern browser.
+
+After editing `index.html`, `styles.css`, or `app.js`, keep the standalone file in sync with:
+```bash
+python3 scripts/build-standalone.py
+```
+
+---
+
+## Deploying to GitHub Pages (GitHub Actions)
+
+This repository includes a preconfigured workflow at [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml).
+
+1. Push this project to a GitHub repository with default branch `main`:
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial commit: Online PDF Viewer & Editor"
+   git branch -M main
+   git remote add origin https://github.com/<your-username>/<your-repo>.git
+   git push -u origin main
+   ```
+2. On GitHub, go to **Settings → Pages**.
+3. Under **Build and deployment → Source**, select **GitHub Actions**.
+4. Every push to `main` (or manual run from the **Actions** tab) will automatically validate the project and publish it to `https://<your-username>.github.io/<your-repo>/`.
+
+---
+
+## Project Structure
+
+```text
+.
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.md
+│   │   └── feature_request.md
+│   └── workflows/
+│       └── deploy-pages.yml      # GitHub Actions workflow for GitHub Pages
+├── scripts/
+│   └── build-standalone.py       # Validates DOM IDs & builds standalone HTML
+├── index.html                    # Main application entry point
+├── styles.css                    # Responsive dark/light theme & editor styles
+├── app.js                        # PDF viewer, annotation & export engine
+├── pdf-viewer-standalone.html    # Self-contained single-file version
+├── .nojekyll                     # Disables Jekyll processing on GitHub Pages
+├── .gitignore
+├── LICENSE                       # MIT License
+└── README.md
+```
+
+---
+
+## Privacy & Third-Party Libraries
+- All PDF rendering, editing, watermarking, merging, cutting, zipping, password encryption, and OCR run **locally in your browser**.
+- External CDN libraries loaded: [PDF.js](https://mozilla.github.io/pdf.js/), [pdf-lib](https://pdf-lib.js.org/), [jsPDF](https://github.com/parallax/jsPDF), [JSZip](https://stuk.github.io/jszip/), and [Tesseract.js](https://tesseract.projectnaptha.com/).
+- **Translate PDF** sends extracted page text over HTTPS to the public [MyMemory Translation API](https://mymemory.translated.net/).
+
+## License
+[MIT](LICENSE)
