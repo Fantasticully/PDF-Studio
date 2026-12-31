@@ -1077,6 +1077,59 @@ input[type="range"] {
   color: transparent;
 }
 
+/* Interactive AcroForm Layer (Fillable PDF Textboxes, Checkboxes, Selects) */
+.formLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+
+.pdf-form-field {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.32);
+  border-radius: 2px;
+  color: #111827;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  padding: 1px 4px;
+  margin: 0;
+  outline: none;
+  transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.pdf-form-field:hover {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.65);
+}
+
+.pdf-form-field:focus {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+  z-index: 2;
+}
+
+textarea.pdf-form-field {
+  resize: none;
+  line-height: 1.25;
+  overflow: auto;
+}
+
+input[type="checkbox"].pdf-form-field,
+input[type="radio"].pdf-form-field {
+  padding: 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.edit-active:not(.tool-select) .formLayer,
+.edit-active:not(.tool-select) .pdf-form-field {
+  pointer-events: none;
+}
+
 .annotation-layer {
   position: absolute;
   inset: 0;

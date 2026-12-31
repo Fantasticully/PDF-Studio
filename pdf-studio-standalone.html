@@ -1090,6 +1090,59 @@ input[type="range"] {
   color: transparent;
 }
 
+/* Interactive AcroForm Layer (Fillable PDF Textboxes, Checkboxes, Selects) */
+.formLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+
+.pdf-form-field {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.32);
+  border-radius: 2px;
+  color: #111827;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  padding: 1px 4px;
+  margin: 0;
+  outline: none;
+  transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.pdf-form-field:hover {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.65);
+}
+
+.pdf-form-field:focus {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+  z-index: 2;
+}
+
+textarea.pdf-form-field {
+  resize: none;
+  line-height: 1.25;
+  overflow: auto;
+}
+
+input[type="checkbox"].pdf-form-field,
+input[type="radio"].pdf-form-field {
+  padding: 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.edit-active:not(.tool-select) .formLayer,
+.edit-active:not(.tool-select) .pdf-form-field {
+  pointer-events: none;
+}
+
 .annotation-layer {
   position: absolute;
   inset: 0;
@@ -2966,6 +3019,12 @@ input[type="range"] {
     contextInfo: null, // { origPageNum, nx, ny, selectedText, selectionRects }
     pinnedTools: [...DEFAULT_PINNED_TOOLS],
     openMenuId: null,
+    // Interactive PDF AcroForm fields
+    isFillablePdf: false,
+    formFieldCount: 0,
+    formFieldsByPage: {}, // { [origPageNum]: Array<{ id, fieldName, fieldType, normRect, multiLine, checkBox, radioButton, buttonValue, options, fontSize }> }
+    formValues: {}, // { [fieldKey]: string | boolean }
+    initialFormValues: {},
   };
 
   // DOM Elements
@@ -3360,6 +3419,11 @@ input[type="range"] {
       state.pageTextItemsCache.clear();
       state.annotations = {};
       state.watermark = null;
+      state.isFillablePdf = false;
+      state.formFieldCount = 0;
+      state.formFieldsByPage = {};
+      state.formValues = {};
+      state.initialFormValues = {};
       state.history = [{ annotations: {}, pageOrder: [...state.pageOrder], watermark: null, rotation: 0 }];
       state.historyIndex = 0;
       state.selected = null;
@@ -3381,6 +3445,7 @@ input[type="range"] {
 
       await computeInitialScale();
       syncZoomDropdown();
+      await detectInteractiveFormFields();
       await buildPageSlots();
       buildThumbnailSlots();
       populateMetadata();
@@ -3388,6 +3453,10 @@ input[type="range"] {
       el.viewerContainer.scrollTop = 0;
       updateNavButtons();
       setProgress(null);
+
+      if (state.isFillablePdf) {
+        showToast(`Fillable PDF detected (${state.formFieldCount} field${state.formFieldCount === 1 ? '' : 's'}) — click any highlighted box to type!`);
+      }
     } catch (err) {
       setProgress(null);
       if (err && err.name === 'PasswordException') {
@@ -3465,6 +3534,9 @@ input[type="range"] {
       const textLayerDiv = document.createElement('div');
       textLayerDiv.className = 'textLayer';
 
+      const formLayerDiv = document.createElement('div');
+      formLayerDiv.className = 'formLayer';
+
       const annoCanvas = document.createElement('canvas');
       annoCanvas.className = 'annotation-layer';
       annoCanvas.dataset.origPage = String(origPageNum);
@@ -3476,6 +3548,7 @@ input[type="range"] {
 
       wrapper.appendChild(placeholder);
       wrapper.appendChild(textLayerDiv);
+      wrapper.appendChild(formLayerDiv);
       wrapper.appendChild(annoCanvas);
       wrapper.appendChild(badge);
       fragment.appendChild(wrapper);
@@ -3562,6 +3635,12 @@ input[type="range"] {
         }
       }
 
+      // Render interactive AcroForm fields (if this PDF has fillable fields)
+      const formLayerDiv = wrapper.querySelector('.formLayer');
+      if (formLayerDiv) {
+        renderFormLayerForPage(origPageNum, formLayerDiv, viewport);
+      }
+
       // Size & render annotation overlay
       const annoCanvas = wrapper.querySelector('canvas.annotation-layer');
       if (annoCanvas) {
@@ -3584,6 +3663,228 @@ input[type="range"] {
     canvas.dataset.cssWidth = String(cssW);
     canvas.dataset.cssHeight = String(cssH);
     canvas.dataset.dpr = String(dpr);
+  }
+
+  /* ========================================================================
+     Interactive PDF Form Detection & Rendering (AcroForms)
+     ======================================================================== */
+  async function detectInteractiveFormFields() {
+    state.isFillablePdf = false;
+    state.formFieldCount = 0;
+    state.formFieldsByPage = {};
+    state.formValues = {};
+    state.initialFormValues = {};
+    if (!state.pdfDoc) return;
+
+    let totalFields = 0;
+    for (let p = 1; p <= state.pdfDoc.numPages; p++) {
+      try {
+        const page = await state.pdfDoc.getPage(p);
+        const vp1 = page.getViewport({ scale: 1, rotation: 0 });
+        const annots = await page.getAnnotations();
+        const widgets = [];
+
+        for (const ann of annots) {
+          if (ann.subtype !== 'Widget' || !ann.rect || ann.readOnly) continue;
+          if (!['Tx', 'Btn', 'Ch'].includes(ann.fieldType)) continue;
+          if (ann.pushButton) continue;
+
+          const [x1, y1, x2, y2] = vp1.convertToViewportRectangle(ann.rect);
+          const normRect = {
+            x: Math.min(x1, x2) / vp1.width,
+            y: Math.min(y1, y2) / vp1.height,
+            w: Math.abs(x2 - x1) / vp1.width,
+            h: Math.abs(y2 - y1) / vp1.height,
+          };
+
+          const fieldKey = ann.fieldName || ann.id;
+          const fieldDef = {
+            id: ann.id,
+            fieldName: ann.fieldName || '',
+            fieldKey,
+            fieldType: ann.fieldType,
+            rect: ann.rect,
+            normRect,
+            multiLine: Boolean(ann.multiLine),
+            maxLen: ann.maxLen || null,
+            checkBox: Boolean(ann.checkBox),
+            radioButton: Boolean(ann.radioButton),
+            buttonValue: ann.buttonValue || 'Yes',
+            options: Array.isArray(ann.options) ? ann.options : [],
+            fontSize: ann.defaultAppearanceData?.fontSize || 0,
+          };
+          widgets.push(fieldDef);
+          totalFields++;
+
+          // Seed initial value once per fieldKey
+          if (!(fieldKey in state.formValues)) {
+            if (fieldDef.checkBox) {
+              const checked = Boolean(ann.fieldValue && ann.fieldValue !== 'Off');
+              state.formValues[fieldKey] = checked;
+              state.initialFormValues[fieldKey] = checked;
+            } else if (fieldDef.radioButton) {
+              const val = ann.fieldValue && ann.fieldValue !== 'Off' ? String(ann.fieldValue) : '';
+              state.formValues[fieldKey] = val;
+              state.initialFormValues[fieldKey] = val;
+            } else {
+              const val = Array.isArray(ann.fieldValue)
+                ? String(ann.fieldValue[0] ?? '')
+                : String(ann.fieldValue ?? '');
+              state.formValues[fieldKey] = val;
+              state.initialFormValues[fieldKey] = val;
+            }
+          }
+        }
+
+        if (widgets.length > 0) {
+          state.formFieldsByPage[p] = widgets;
+        }
+      } catch {
+        // Ignore pages whose annotations cannot be read
+      }
+    }
+
+    state.formFieldCount = totalFields;
+    state.isFillablePdf = totalFields > 0;
+  }
+
+  function renderFormLayerForPage(origPageNum, container, viewport) {
+    container.innerHTML = '';
+    const fields = state.formFieldsByPage[origPageNum];
+    if (!fields || fields.length === 0) return;
+
+    const fragment = document.createDocumentFragment();
+
+    for (const f of fields) {
+      const [vx1, vy1, vx2, vy2] = viewport.convertToViewportRectangle(f.rect);
+      const left = Math.min(vx1, vx2);
+      const top = Math.min(vy1, vy2);
+      const width = Math.max(12, Math.abs(vx2 - vx1));
+      const height = Math.max(12, Math.abs(vy2 - vy1));
+
+      let inputEl = null;
+
+      if (f.fieldType === 'Tx') {
+        inputEl = document.createElement(f.multiLine ? 'textarea' : 'input');
+        if (!f.multiLine) inputEl.type = 'text';
+        if (f.maxLen && f.maxLen > 0) inputEl.maxLength = f.maxLen;
+        inputEl.value = state.formValues[f.fieldKey] ?? '';
+        const computedFont = f.fontSize > 0 ? f.fontSize * viewport.scale : Math.min(16, Math.max(10, height * 0.62));
+        inputEl.style.fontSize = `${Math.round(computedFont)}px`;
+        inputEl.placeholder = f.fieldName ? f.fieldName.split('.').pop() : '';
+        inputEl.addEventListener('input', () => {
+          state.formValues[f.fieldKey] = inputEl.value;
+          // Sync duplicate fields sharing the same fieldName
+          syncMatchingFormInputs(f.fieldKey, inputEl);
+        });
+      } else if (f.fieldType === 'Btn' && f.checkBox) {
+        inputEl = document.createElement('input');
+        inputEl.type = 'checkbox';
+        inputEl.checked = Boolean(state.formValues[f.fieldKey]);
+        inputEl.addEventListener('change', () => {
+          state.formValues[f.fieldKey] = inputEl.checked;
+          syncMatchingFormInputs(f.fieldKey, inputEl);
+        });
+      } else if (f.fieldType === 'Btn' && f.radioButton) {
+        inputEl = document.createElement('input');
+        inputEl.type = 'radio';
+        inputEl.name = `pdf_radio_${f.fieldKey}`;
+        inputEl.value = f.buttonValue;
+        inputEl.checked = state.formValues[f.fieldKey] === f.buttonValue;
+        inputEl.addEventListener('change', () => {
+          if (inputEl.checked) state.formValues[f.fieldKey] = f.buttonValue;
+        });
+      } else if (f.fieldType === 'Ch') {
+        inputEl = document.createElement('select');
+        const computedFont = Math.min(15, Math.max(10, height * 0.6));
+        inputEl.style.fontSize = `${Math.round(computedFont)}px`;
+        for (const opt of f.options) {
+          const optEl = document.createElement('option');
+          optEl.value = opt.exportValue ?? opt.displayValue ?? '';
+          optEl.textContent = opt.displayValue ?? opt.exportValue ?? '';
+          inputEl.appendChild(optEl);
+        }
+        inputEl.value = state.formValues[f.fieldKey] ?? '';
+        inputEl.addEventListener('change', () => {
+          state.formValues[f.fieldKey] = inputEl.value;
+          syncMatchingFormInputs(f.fieldKey, inputEl);
+        });
+      }
+
+      if (!inputEl) continue;
+      inputEl.className = 'pdf-form-field';
+      inputEl.dataset.fieldKey = f.fieldKey;
+      inputEl.style.left = `${left}px`;
+      inputEl.style.top = `${top}px`;
+      inputEl.style.width = `${width}px`;
+      inputEl.style.height = `${height}px`;
+      inputEl.title = f.fieldName || 'Fillable field';
+      fragment.appendChild(inputEl);
+    }
+
+    container.appendChild(fragment);
+  }
+
+  function syncMatchingFormInputs(fieldKey, sourceEl) {
+    el.pagesContainer.querySelectorAll(`.pdf-form-field[data-field-key="${CSS.escape(fieldKey)}"]`).forEach((node) => {
+      if (node === sourceEl) return;
+      if (node.type === 'checkbox') node.checked = sourceEl.checked;
+      else if (node.type !== 'radio') node.value = sourceEl.value;
+    });
+  }
+
+  function hasFormEdits() {
+    if (!state.isFillablePdf) return false;
+    return Object.keys(state.formValues).some((k) => state.formValues[k] !== state.initialFormValues[k]);
+  }
+
+  function drawFormValuesOnCanvas(ctx, origPageNum, w, h, scaleFactor) {
+    const fields = state.formFieldsByPage[origPageNum];
+    if (!fields || fields.length === 0) return;
+
+    ctx.save();
+    for (const f of fields) {
+      const val = state.formValues[f.fieldKey];
+      if (val === undefined || val === '' || val === false) continue;
+
+      const x = f.normRect.x * w;
+      const y = f.normRect.y * h;
+      const fw = f.normRect.w * w;
+      const fh = f.normRect.h * h;
+
+      if (f.fieldType === 'Tx' || f.fieldType === 'Ch') {
+        const fontSize = f.fontSize > 0 ? f.fontSize * scaleFactor : Math.min(14 * scaleFactor, Math.max(9 * scaleFactor, fh * 0.62));
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x, y, fw, fh);
+        ctx.fillStyle = '#111827';
+        ctx.font = `${fontSize}px Inter, Arial, sans-serif`;
+        ctx.textBaseline = 'top';
+        const lines = f.multiLine ? wrapCanvasText(ctx, String(val), Math.max(10, fw - 6 * scaleFactor)) : [String(val)];
+        const pad = 3 * scaleFactor;
+        lines.forEach((line, idx) => {
+          const ly = y + pad + idx * fontSize * 1.25;
+          if (ly + fontSize * 0.8 <= y + fh + 2) {
+            ctx.fillText(line, x + pad, ly, Math.max(10, fw - pad * 2));
+          }
+        });
+      } else if (f.fieldType === 'Btn' && f.checkBox && val === true) {
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = Math.max(1.5 * scaleFactor, Math.min(fw, fh) * 0.16);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x + fw * 0.2, y + fh * 0.52);
+        ctx.lineTo(x + fw * 0.42, y + fh * 0.76);
+        ctx.lineTo(x + fw * 0.82, y + fh * 0.24);
+        ctx.stroke();
+      } else if (f.fieldType === 'Btn' && f.radioButton && val === f.buttonValue) {
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.arc(x + fw / 2, y + fh / 2, Math.min(fw, fh) * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
   }
 
   /* ========================================================================
@@ -3757,6 +4058,7 @@ input[type="range"] {
 
     const entries = [
       ['File Name', state.currentFileName || '—'],
+      ['PDF Type', state.isFillablePdf ? `Fillable Form (${state.formFieldCount} fields)` : 'Static PDF (No form fields)'],
       ['Pages', String(state.totalPages)],
       ['File Size', state.currentFileSize ? formatBytes(state.currentFileSize) : 'Remote URL'],
       ['Title', info.Title || '—'],
@@ -5834,6 +6136,9 @@ input[type="range"] {
 
     await page.render({ canvasContext: ctx, viewport }).promise;
 
+    if (hasFormEdits()) {
+      drawFormValuesOnCanvas(ctx, origPageNum, canvas.width, canvas.height, exportScale);
+    }
     if (state.watermark) {
       drawWatermark(ctx, state.watermark, canvas.width, canvas.height, exportScale);
     }
@@ -5860,11 +6165,70 @@ input[type="range"] {
 
   async function buildCurrentPdfBytes() {
     const originalBytes = await state.pdfDoc.getData();
-    if ((!hasAnyAnnotations() && !hasPageOrderChanges()) || typeof window.PDFLib === 'undefined') {
+    const formEdited = hasFormEdits();
+    if ((!hasAnyAnnotations() && !hasPageOrderChanges() && !formEdited) || typeof window.PDFLib === 'undefined') {
       return originalBytes;
     }
 
     const srcDoc = await window.PDFLib.PDFDocument.load(originalBytes);
+
+    // If user edited native AcroForm fields, populate them in pdf-lib first
+    if (formEdited) {
+      try {
+        const form = srcDoc.getForm();
+        for (const [fieldKey, val] of Object.entries(state.formValues)) {
+          if (val === state.initialFormValues[fieldKey]) continue;
+          try {
+            const field = form.getField(fieldKey);
+            if (typeof field.setText === 'function') {
+              field.setText(String(val ?? ''));
+            } else if (typeof field.check === 'function' && typeof field.uncheck === 'function') {
+              if (val) field.check();
+              else field.uncheck();
+            } else if (typeof field.select === 'function' && val) {
+              field.select(String(val));
+            }
+          } catch {
+            // Non-standard or unnamed field; handled by overlay fallback if pages are copied
+          }
+        }
+      } catch {
+        // Document has no standard AcroForm dictionary
+      }
+    }
+
+    // If page order wasn't modified, keep srcDoc directly so native AcroForm stays editable!
+    if (!hasPageOrderChanges()) {
+      const pages = srcDoc.getPages();
+      for (let i = 0; i < pages.length; i++) {
+        const origPageNum = i + 1;
+        const pdfPage = pages[i];
+        const list = state.annotations[origPageNum] || [];
+
+        if (list.length > 0 || state.watermark) {
+          const { width, height } = pdfPage.getSize();
+          const exportScale = 2;
+          const offscreen = document.createElement('canvas');
+          offscreen.width = Math.round(width * exportScale);
+          offscreen.height = Math.round(height * exportScale);
+          const ctx = offscreen.getContext('2d');
+          ctx.setTransform(exportScale, 0, 0, exportScale, 0, 0);
+
+          if (state.watermark) drawWatermark(ctx, state.watermark, width, height, 1);
+          for (const ann of list) {
+            await ensureImageLoaded(ann);
+            drawAnnotation(ctx, ann, width, height, 1);
+          }
+
+          const pngImage = await srcDoc.embedPng(offscreen.toDataURL('image/png'));
+          pdfPage.drawImage(pngImage, { x: 0, y: 0, width, height });
+        }
+        setProgress(20 + Math.round(((i + 1) / pages.length) * 70));
+      }
+      return await srcDoc.save();
+    }
+
+    // Pages were deleted or reordered: copy active pages into a fresh PDFDocument
     const outDoc = await window.PDFLib.PDFDocument.create();
     const copiedPages = await outDoc.copyPages(
       srcDoc,
@@ -5875,8 +6239,9 @@ input[type="range"] {
       const origPageNum = state.pageOrder[i];
       const pdfPage = outDoc.addPage(copiedPages[i]);
       const list = state.annotations[origPageNum] || [];
+      const pageHasForm = formEdited && (state.formFieldsByPage[origPageNum] || []).length > 0;
 
-      if (list.length > 0 || state.watermark) {
+      if (list.length > 0 || state.watermark || pageHasForm) {
         const { width, height } = pdfPage.getSize();
         const exportScale = 2;
 
@@ -5886,6 +6251,9 @@ input[type="range"] {
         const ctx = offscreen.getContext('2d');
         ctx.setTransform(exportScale, 0, 0, exportScale, 0, 0);
 
+        if (pageHasForm) {
+          drawFormValuesOnCanvas(ctx, origPageNum, width, height, 1);
+        }
         if (state.watermark) {
           drawWatermark(ctx, state.watermark, width, height, 1);
         }
@@ -5907,7 +6275,7 @@ input[type="range"] {
     if (!state.pdfDoc) return;
     closeActiveTextEditor(true);
 
-    if (!hasAnyAnnotations() && !hasPageOrderChanges()) {
+    if (!hasAnyAnnotations() && !hasPageOrderChanges() && !hasFormEdits()) {
       const href = state.currentObjectUrl || state.currentSourceUrl;
       if (!href) return;
       triggerFileDownload(href, state.currentFileName || 'document.pdf');
