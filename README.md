@@ -101,7 +101,7 @@ This repository includes a preconfigured workflow at [`.github/workflows/deploy-
 ├── pdf-studio-standalone.html    # Self-contained single-file version
 ├── .nojekyll                     # Disables Jekyll processing on GitHub Pages
 ├── .gitignore
-├── LICENSE                       # MIT License
+├── LICENSE                       # GNU General Public License v3.0
 └── README.md
 ```
 
@@ -113,4 +113,4 @@ This repository includes a preconfigured workflow at [`.github/workflows/deploy-
 - **Translate PDF** sends extracted page text over HTTPS to the public [MyMemory Translation API](https://mymemory.translated.net/).
 
 ## License
-[MIT](LICENSE)
+[GNU General Public License v3.0 (GPL-3.0)](LICENSE)
