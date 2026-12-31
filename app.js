@@ -445,8 +445,9 @@
       state.totalPages = state.pageOrder.length;
       state.currentPage = 1;
       state.rotation = 0;
-      state.zoomMode = 'custom';
-      state.scale = 1.5;
+      const isCompactViewport = window.innerWidth <= 900;
+      state.zoomMode = isCompactViewport ? 'page-width' : 'custom';
+      state.scale = isCompactViewport ? 1 : 1.5;
       state.pageTextItemsCache.clear();
       state.annotations = {};
       state.watermark = null;
@@ -465,10 +466,15 @@
       el.pagesContainer.classList.remove('hidden');
       setControlsEnabled(true);
 
-      // Enable Edit PDF bar and show Pages sidebar automatically
+      // Enable Edit PDF bar automatically; show sidebar by default on desktop, keep collapsed on mobile/tablet
       setEditMode(true);
-      el.sidebar.classList.remove('collapsed');
-      el.toggleSidebarBtn.classList.add('active');
+      if (window.innerWidth > 900) {
+        el.sidebar.classList.remove('collapsed');
+        el.toggleSidebarBtn.classList.add('active');
+      } else {
+        el.sidebar.classList.add('collapsed');
+        el.toggleSidebarBtn.classList.remove('active');
+      }
 
       await computeInitialScale();
       syncZoomDropdown();
@@ -500,8 +506,9 @@
     if (!state.pdfDoc || state.pageOrder.length === 0) return;
     const firstPage = await state.pdfDoc.getPage(state.pageOrder[0]);
     const viewport = firstPage.getViewport({ scale: 1, rotation: state.rotation });
-    const containerWidth = Math.max(320, el.viewerContainer.clientWidth - 48);
-    const containerHeight = Math.max(320, el.viewerContainer.clientHeight - 48);
+    const horizontalPad = window.innerWidth <= 680 ? 18 : 48;
+    const containerWidth = Math.max(260, el.viewerContainer.clientWidth - horizontalPad);
+    const containerHeight = Math.max(260, el.viewerContainer.clientHeight - 48);
 
     if (state.zoomMode === 'page-width') {
       state.scale = Math.min(2.5, containerWidth / viewport.width);
@@ -765,7 +772,13 @@
       item.appendChild(delBtn);
       item.appendChild(wrap);
       item.appendChild(label);
-      item.addEventListener('click', () => goToPage(i));
+      item.addEventListener('click', () => {
+        goToPage(i);
+        if (window.innerWidth <= 1024) {
+          el.sidebar.classList.add('collapsed');
+          el.toggleSidebarBtn.classList.remove('active');
+        }
+      });
       item.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();

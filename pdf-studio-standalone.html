@@ -2,7 +2,8 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f232c" />
   <meta name="description" content="Online PDF Viewer & Editor — preview, annotate, sign, redact, watermark, reorder, merge, cut, OCR, and translate PDFs directly in your browser." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-size='11' font-weight='700' fill='white'%3EPDF%3C/text%3E%3C/svg%3E" />
   <title>PDF Studio — Online PDF Viewer &amp; Editor</title>
@@ -77,12 +78,14 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   font-family: var(--font-sans);
   font-size: 14px;
   color: var(--text-primary);
   background: var(--bg-app);
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
 }
 
 body {
@@ -1146,6 +1149,9 @@ input[type="range"] {
   position: relative;
   width: 100%;
   max-width: 440px;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
@@ -1163,6 +1169,7 @@ input[type="range"] {
   justify-content: space-between;
   padding: 15px 20px;
   border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
 }
 
 .modal-header h2 {
@@ -1176,6 +1183,8 @@ input[type="range"] {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .field-label {
@@ -1543,7 +1552,7 @@ input[type="range"] {
 /* ---------- Toast ---------- */
 .toast {
   position: fixed;
-  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 70;
@@ -1588,30 +1597,170 @@ input[type="range"] {
   background-clip: content-box;
 }
 
-/* ---------- Responsive ---------- */
-@media (max-width: 960px) {
+/* ---------- Responsive (Tablet & Mobile) ---------- */
+@media (max-width: 1024px) {
   .doc-title {
     display: none;
   }
-  .toolbar-sep {
-    display: none;
+  .toolbar-left,
+  .toolbar-right {
+    flex: 0 1 auto;
   }
   .tool-btn span {
     display: none;
   }
   .tool-btn {
-    padding: 0 7px;
+    padding: 0 8px;
+    min-width: 36px;
+    height: 36px;
+    justify-content: center;
+  }
+  .editor-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .editor-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+  .tool-section {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
   }
   .style-controls {
     margin-left: 0;
+  }
+  /* Float dropdown menus cleanly above scrollable editor toolbar */
+  .editor-toolbar .dropdown-menu {
+    position: fixed;
+    top: calc(var(--toolbar-height) + var(--editor-bar-height) + 6px);
+    left: auto;
+    right: 12px;
+    max-width: calc(100vw - 24px);
+    max-height: 68dvh;
+    overflow-y: auto;
   }
   .sidebar {
     position: fixed;
     top: var(--toolbar-height);
     bottom: 0;
     left: 0;
-    z-index: 40;
+    z-index: 42;
     box-shadow: var(--card-shadow);
+  }
+}
+
+@media (max-width: 680px) {
+  :root {
+    --toolbar-height: 50px;
+    --editor-bar-height: 48px;
+    --sidebar-width: 210px;
+  }
+  .toolbar {
+    padding: 0 8px;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: flex-start;
+  }
+  .toolbar::-webkit-scrollbar {
+    display: none;
+  }
+  .toolbar-group {
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+  .toolbar-sep {
+    display: none;
+  }
+  .brand-badge {
+    display: none;
+  }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .btn {
+    padding: 6px 10px;
+    height: 34px;
+  }
+  .btn span {
+    display: none;
+  }
+  .btn-lg span,
+  .modal .btn span,
+  .drop-actions .btn {
+    display: inline-flex;
+  }
+  #fullscreenBtn {
+    display: none;
+  }
+  .page-indicator input {
+    width: 36px;
+    font-size: 16px;
+  }
+  .zoom-select {
+    font-size: 13px;
+    max-width: 78px;
+  }
+  .pages-container {
+    padding: 14px 8px calc(56px + env(safe-area-inset-bottom, 0px));
+    gap: 14px;
+  }
+  .drop-card {
+    padding: 28px 20px;
+  }
+  .drop-card h1 {
+    font-size: 18px;
+  }
+  .shortcuts-hint {
+    display: none;
+  }
+  .search-bar {
+    top: calc(var(--toolbar-height) + var(--editor-bar-height) + 6px);
+    left: 10px;
+    right: 10px;
+    width: auto;
+  }
+  .search-bar input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    font-size: 16px;
+  }
+  .text-input,
+  .text-area {
+    font-size: 16px;
+  }
+  .modal {
+    padding: 10px;
+    align-items: flex-end;
+  }
+  .modal-content,
+  .modal-content.modal-lg {
+    max-width: 100%;
+    max-height: 88dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-md) var(--radius-md);
+  }
+  .sign-pad-canvas {
+    height: 150px;
+  }
+  .thumb-delete-btn {
+    opacity: 1;
+  }
+  .context-menu {
+    min-width: 190px;
+  }
+  .context-menu-item {
+    padding: 10px 12px;
+    font-size: 14px;
   }
 }
 
@@ -3084,8 +3233,9 @@ input[type="range"] {
       state.totalPages = state.pageOrder.length;
       state.currentPage = 1;
       state.rotation = 0;
-      state.zoomMode = 'custom';
-      state.scale = 1.5;
+      const isCompactViewport = window.innerWidth <= 900;
+      state.zoomMode = isCompactViewport ? 'page-width' : 'custom';
+      state.scale = isCompactViewport ? 1 : 1.5;
       state.pageTextItemsCache.clear();
       state.annotations = {};
       state.watermark = null;
@@ -3104,10 +3254,15 @@ input[type="range"] {
       el.pagesContainer.classList.remove('hidden');
       setControlsEnabled(true);
 
-      // Enable Edit PDF bar and show Pages sidebar automatically
+      // Enable Edit PDF bar automatically; show sidebar by default on desktop, keep collapsed on mobile/tablet
       setEditMode(true);
-      el.sidebar.classList.remove('collapsed');
-      el.toggleSidebarBtn.classList.add('active');
+      if (window.innerWidth > 900) {
+        el.sidebar.classList.remove('collapsed');
+        el.toggleSidebarBtn.classList.add('active');
+      } else {
+        el.sidebar.classList.add('collapsed');
+        el.toggleSidebarBtn.classList.remove('active');
+      }
 
       await computeInitialScale();
       syncZoomDropdown();
@@ -3139,8 +3294,9 @@ input[type="range"] {
     if (!state.pdfDoc || state.pageOrder.length === 0) return;
     const firstPage = await state.pdfDoc.getPage(state.pageOrder[0]);
     const viewport = firstPage.getViewport({ scale: 1, rotation: state.rotation });
-    const containerWidth = Math.max(320, el.viewerContainer.clientWidth - 48);
-    const containerHeight = Math.max(320, el.viewerContainer.clientHeight - 48);
+    const horizontalPad = window.innerWidth <= 680 ? 18 : 48;
+    const containerWidth = Math.max(260, el.viewerContainer.clientWidth - horizontalPad);
+    const containerHeight = Math.max(260, el.viewerContainer.clientHeight - 48);
 
     if (state.zoomMode === 'page-width') {
       state.scale = Math.min(2.5, containerWidth / viewport.width);
@@ -3404,7 +3560,13 @@ input[type="range"] {
       item.appendChild(delBtn);
       item.appendChild(wrap);
       item.appendChild(label);
-      item.addEventListener('click', () => goToPage(i));
+      item.addEventListener('click', () => {
+        goToPage(i);
+        if (window.innerWidth <= 1024) {
+          el.sidebar.classList.add('collapsed');
+          el.toggleSidebarBtn.classList.remove('active');
+        }
+      });
       item.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
